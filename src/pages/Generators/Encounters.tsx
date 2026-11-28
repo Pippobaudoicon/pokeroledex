@@ -1,7 +1,7 @@
 import * as React from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { useQueryClient } from "@tanstack/react-query";
-import { Ban, ChevronDown, Copy, Lock, MapPin, Sparkles, Swords, Tag, Unlock, X } from "lucide-react";
+import { Ban, ChevronDown, Copy, GripVertical, Lock, MapPin, Sparkles, Swords, Tag, Unlock, X } from "lucide-react";
 import type * as T from "../../../shared/types";
 import { generationFor, isMythical } from "../../../shared/encounters";
 import { apiFetch } from "@/api/client";
@@ -308,6 +308,7 @@ const EncounterCard = ({ entry, onDetails, showTyping }: { entry: EncounterEntry
   const [rolling, setRolling] = React.useState(false);
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [editingHabitats, setEditingHabitats] = React.useState(false);
+  const [dragging, setDragging] = React.useState(false);
   React.useEffect(() => {
     if (!rolling) return;
     const timer = window.setTimeout(() => setRolling(false), 2000);
@@ -323,14 +324,57 @@ const EncounterCard = ({ entry, onDetails, showTyping }: { entry: EncounterEntry
     setEntries((entries) => entries.filter((other) => other.pokemon.pokemonTemplateId !== species.id));
     setStatus(`${species.name} is banned from the generator until you remove it from the banned list.`);
   };
+  const moveTo = (index: (entries: EncounterEntry[]) => number) =>
+    setEntries((entries) => {
+      const from = entries.findIndex((other) => other.pokemon.id === pokemon.id);
+      const to = index(entries);
+      if (from < 0 || to < 0 || to >= entries.length || to === from) return entries;
+      const next = [...entries];
+      next.splice(to, 0, ...next.splice(from, 1));
+      return next;
+    });
   return (
     <article
       aria-label={species.name}
-      className={cn("@container h-full min-w-0 overflow-hidden rounded-2xl bg-surface shadow-card", shiny && shinyRing)}
+      data-entry-id={pokemon.id}
+      className={cn(
+        "@container h-full min-w-0 overflow-hidden rounded-2xl bg-surface shadow-card",
+        shiny && shinyRing,
+        dragging && "opacity-70 ring-2 ring-tint",
+      )}
     >
       <div className="flex h-full flex-col gap-2 p-2 @[220px]:p-3">
         <div className="flex items-center justify-between gap-1">
-          <p className="text-footnote text-label-2 tabular-nums">#{species.dexID || String(species.number).padStart(4, "0")}</p>
+          <div className="flex min-w-0 items-center">
+            <button
+              type="button"
+              disabled={isGenerating}
+              aria-label={`Reorder ${species.name}`}
+              aria-description="Drag, or use the arrow keys, to change the order in Encounter details."
+              title="Drag to reorder"
+              onPointerDown={(event) => {
+                event.currentTarget.setPointerCapture(event.pointerId);
+                setDragging(true);
+              }}
+              onPointerMove={(event) => {
+                if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+                const targetId = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-entry-id]")?.dataset.entryId;
+                if (targetId && targetId !== pokemon.id) moveTo((entries) => entries.findIndex((other) => other.pokemon.id === targetId));
+              }}
+              onPointerUp={() => setDragging(false)}
+              onPointerCancel={() => setDragging(false)}
+              onKeyDown={(event) => {
+                const delta = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
+                if (!delta) return;
+                event.preventDefault();
+                moveTo((entries) => entries.findIndex((other) => other.pokemon.id === pokemon.id) + delta);
+              }}
+              className="-ml-1 grid size-7 shrink-0 cursor-grab touch-none place-items-center rounded-full text-label-2 hover:bg-fill hover:text-tint active:cursor-grabbing disabled:opacity-40"
+            >
+              <GripVertical aria-hidden className="size-4" />
+            </button>
+            <p className="text-footnote text-label-2 tabular-nums">#{species.dexID || String(species.number).padStart(4, "0")}</p>
+          </div>
           <div className="flex items-center gap-1">
             <button
               type="button"
@@ -550,7 +594,8 @@ export const GeneratedEncounterList = ({
   onShowTypingChange: (showTyping: boolean) => void;
 }) => {
   const { entries, status, selectedId, setSelectedId } = React.useContext(EncounterContext);
-  const resultsRef = useScrollToDetail(entries.map((entry) => entry.pokemon.id).join(",") || undefined);
+  // Sorted so reordering cards doesn't scroll the page.
+  const resultsRef = useScrollToDetail(entries.map((entry) => entry.pokemon.id).sort().join(",") || undefined);
   const { toast } = useToast();
   const copy = async () => {
     const lines = entries.map(({ pokemon, shinyRoll }) => {

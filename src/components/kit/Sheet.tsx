@@ -17,6 +17,7 @@ export const Sheet = ({
   title,
   hideTitle = false,
   description,
+  descriptionAtEnd = false,
   toolbar,
   children,
   initialExpanded = false,
@@ -28,6 +29,8 @@ export const Sheet = ({
   /** Keeps the title for screen readers only, e.g. when the content shows its own heading. */
   hideTitle?: boolean;
   description?: React.ReactNode;
+  /** Shows the description after the content instead of under the title. */
+  descriptionAtEnd?: boolean;
   /** Right side of the sheet's top bar, next to the close button. */
   toolbar?: React.ReactNode;
   children: React.ReactNode;
@@ -109,7 +112,9 @@ export const Sheet = ({
                 <X className="size-4" />
               </DialogPrimitive.Close>
             </div>
-            {description && <DialogPrimitive.Description className="px-4 pb-2 text-subhead text-label-2">{description}</DialogPrimitive.Description>}
+            {description && !descriptionAtEnd && (
+              <DialogPrimitive.Description className="px-4 pb-2 text-subhead text-label-2">{description}</DialogPrimitive.Description>
+            )}
           </div>
           <div
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(16px,env(safe-area-inset-bottom))]"
@@ -118,6 +123,9 @@ export const Sheet = ({
             }}
           >
             {children}
+            {description && descriptionAtEnd && (
+              <DialogPrimitive.Description className="px-4 pt-4 text-subhead text-label-2">{description}</DialogPrimitive.Description>
+            )}
           </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

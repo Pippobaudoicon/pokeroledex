@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Plus, RotateCcw, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus, RotateCcw, X } from "lucide-react";
 import type * as T from "../../../shared/types";
 import { apiFetch } from "@/api/client";
 import { usePokemonControllerFindAllMinimal } from "@/api/components";
@@ -148,6 +148,8 @@ export const EncounterDetails = ({
   const [confirmingRound, setConfirmingRound] = React.useState(false);
   const idPrefix = React.useId();
   const [adding, setAdding] = React.useState(false);
+  // Phones start with only the tabs showing to leave room for the sheet.
+  const [showControls, setShowControls] = React.useState(() => !window.matchMedia("(max-width: 1023px)").matches);
   const selectedEnemy = entries.find((entry) => entry.pokemon.id === selectedId);
   const selectedAlly = allies.find((ally) => ally.key === selectedId);
   const revealSelectedTab = React.useCallback(
@@ -238,14 +240,31 @@ export const EncounterDetails = ({
       }}
       title="Encounter details"
       description="Switch Pokémon using the tabs. Tap a move to roll accuracy or damage. Track each Pokémon's turn (the Nth action in a round needs N successes), check moves as they're used, adjust temporary stats and set statuses. Refresh round applies statuses and resets turns and used moves."
+      descriptionAtEnd
       initialExpanded
       className="lg:max-w-5xl"
     >
       {(selectedEnemy || selectedAlly) && (
         <>
           <div ref={revealSelectedTab} className="sticky top-0 z-20 flex flex-col gap-2 border-b border-hairline bg-canvas p-3">
+            {showControls && (
+            <>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-footnote font-semibold text-label-2 uppercase">Your Pokémon</h3>
+              <h3>
+                <button
+                  type="button"
+                  aria-expanded
+                  onClick={() => {
+                    setShowControls(false);
+                    setAdding(false);
+                  }}
+                  className="flex items-center gap-1 text-footnote font-semibold text-label-2 uppercase hover:text-tint"
+                >
+                  Your Pokémon
+                  <ChevronUp aria-hidden className="size-3.5" />
+                  <span className="sr-only">(hide controls)</span>
+                </button>
+              </h3>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -276,6 +295,10 @@ export const EncounterDetails = ({
                 }}
               />
             )}
+            </>
+            )}
+            <div className="flex items-start gap-2">
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
             {allies.length > 0 ? (
               <div className="overflow-x-auto">
                 <Segmented
@@ -313,9 +336,10 @@ export const EncounterDetails = ({
                 />
               </div>
             ) : (
+              showControls &&
               !adding && <p className="text-footnote text-label-2">Add your Pokémon, or any species, to track them alongside the encounter.</p>
             )}
-            <h3 className="mt-1 text-footnote font-semibold text-label-2 uppercase">Encounter Pokémon</h3>
+            {showControls && <h3 className="mt-1 text-footnote font-semibold text-label-2 uppercase">Encounter Pokémon</h3>}
             {entries.length > 0 ? (
               <div className="overflow-x-auto">
                 <Segmented
@@ -341,6 +365,20 @@ export const EncounterDetails = ({
             ) : (
               <p className="text-footnote text-label-2">No encounter Pokémon.</p>
             )}
+            </div>
+            {!showControls && (
+              <button
+                type="button"
+                aria-expanded={false}
+                aria-label="Show encounter controls"
+                title="Add Pokémon, refresh round"
+                onClick={() => setShowControls(true)}
+                className={button({ variant: "gray", size: "icon", className: "size-9 shrink-0 lg:size-7" })}
+              >
+                <ChevronDown aria-hidden className="size-4" />
+              </button>
+            )}
+            </div>
           </div>
           {selectedEnemy && (
             <div key={selectedEnemy.pokemon.id} {...segmentPanelProps(idPrefix, selectedEnemy.pokemon.id)}>
