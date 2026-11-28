@@ -98,7 +98,7 @@ const Results = ({ query, onPick }: { query: string; onPick: (to: string) => voi
           to: `/myPokemon/${entry.id}`,
           title: entry.name,
           subtitle: formatEnumName(entry.rank),
-          visual: <Sprite image={entry.image} set="box" className="size-9" />,
+          visual: <Sprite image={entry.image} set="box" shiny={entry.shiny} className="size-9" />,
         })),
       },
       {
