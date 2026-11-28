@@ -353,6 +353,7 @@ const EncounterCard = ({ entry, onDetails, showTyping }: { entry: EncounterEntry
               aria-description="Drag, or use the arrow keys, to change the order in Encounter details."
               title="Drag to reorder"
               onPointerDown={(event) => {
+                if (event.button !== 0) return;
                 event.currentTarget.setPointerCapture(event.pointerId);
                 setDragging(true);
               }}
@@ -363,6 +364,7 @@ const EncounterCard = ({ entry, onDetails, showTyping }: { entry: EncounterEntry
               }}
               onPointerUp={() => setDragging(false)}
               onPointerCancel={() => setDragging(false)}
+              onLostPointerCapture={() => setDragging(false)}
               onKeyDown={(event) => {
                 const delta = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
                 if (!delta) return;
