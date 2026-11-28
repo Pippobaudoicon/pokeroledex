@@ -118,16 +118,17 @@ export const MovesPage = () => {
           </button>
         </div>
       </PageHeader>
-      <div role="group" aria-label="Filter by type" className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 pb-3 lg:px-8">
+      <div role="group" aria-label="Filter by type" className="flex flex-wrap gap-1.5 px-4 pb-3 lg:px-8">
         {availableTypes.map((type) => (
           <Chip
             key={type}
             pressed={types.includes(type)}
+            className="pl-1.5"
             onClick={() => setTypes(types.includes(type) ? types.filter((entry) => entry !== type) : [...types, type])}
           >
-              <span className="grid size-5 shrink-0 place-items-center rounded-full" style={{ backgroundColor: typeColor(type) }}>
-                <TypeIcon type={type} className="size-3" />
-              </span>
+            <span className="grid size-5 shrink-0 place-items-center rounded-full lg:size-4" style={{ backgroundColor: typeColor(type) }}>
+              <TypeIcon type={type} className="size-3 lg:size-2.5" />
+            </span>
             {formatEnumName(type)}
           </Chip>
         ))}
