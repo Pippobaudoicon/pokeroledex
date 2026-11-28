@@ -248,55 +248,55 @@ export const EncounterDetails = ({
         <>
           <div ref={revealSelectedTab} className="sticky top-0 z-20 flex flex-col gap-2 border-b border-hairline bg-canvas p-3">
             {showControls && (
-            <>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3>
-                <button
-                  type="button"
-                  aria-expanded
-                  onClick={() => {
-                    setShowControls(false);
-                    setAdding(false);
-                  }}
-                  className="flex items-center gap-1 text-footnote font-semibold text-label-2 uppercase hover:text-tint"
-                >
-                  Your Pokémon
-                  <ChevronUp aria-hidden className="size-3.5" />
-                  <span className="sr-only">(hide controls)</span>
-                </button>
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  aria-expanded={adding}
-                  onClick={() => setAdding(!adding)}
-                  className={button({ variant: adding ? "tinted" : "gray", size: "sm" })}
-                >
-                  <Plus aria-hidden className="size-3.5" strokeWidth={2.5} />
-                  Add Pokémon
-                </button>
-                <button
-                  type="button"
-                  disabled={!roundStarted}
-                  onClick={() => (roundSubjects.length > 0 ? setConfirmingRound(true) : refreshRound())}
-                  className={button({ variant: "gray", size: "sm" })}
-                >
-                  <RotateCcw aria-hidden className="size-3.5" />
-                  Refresh round
-                </button>
-                <NewRoundAlert open={confirmingRound} onOpenChange={setConfirmingRound} subjects={roundSubjects} onConfirm={refreshRound} />
-              </div>
-            </div>
-            {adding && (
-              <AddAllyPanel
-                onAdded={(key) => {
-                  onSelect(key);
-                  setAdding(false);
-                }}
-              />
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3>
+                    <button
+                      type="button"
+                      aria-expanded
+                      onClick={() => {
+                        setShowControls(false);
+                        setAdding(false);
+                      }}
+                      className="flex items-center gap-1 text-footnote font-semibold text-label-2 uppercase hover:text-tint"
+                    >
+                      Your Pokémon
+                      <ChevronUp aria-hidden className="size-3.5" />
+                      <span className="sr-only">(hide controls)</span>
+                    </button>
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      aria-expanded={adding}
+                      onClick={() => setAdding(!adding)}
+                      className={button({ variant: adding ? "tinted" : "gray", size: "sm" })}
+                    >
+                      <Plus aria-hidden className="size-3.5" strokeWidth={2.5} />
+                      Add Pokémon
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!roundStarted}
+                      onClick={() => (roundSubjects.length > 0 ? setConfirmingRound(true) : refreshRound())}
+                      className={button({ variant: "gray", size: "sm" })}
+                    >
+                      <RotateCcw aria-hidden className="size-3.5" />
+                      Refresh round
+                    </button>
+                  </div>
+                </div>
+                {adding && (
+                  <AddAllyPanel
+                    onAdded={(key) => {
+                      onSelect(key);
+                      setAdding(false);
+                    }}
+                  />
+                )}
+              </>
             )}
-            </>
-            )}
+            <NewRoundAlert open={confirmingRound} onOpenChange={setConfirmingRound} subjects={roundSubjects} onConfirm={refreshRound} />
             <div className="flex items-start gap-2">
             <div className="flex min-w-0 flex-1 flex-col gap-2">
             {allies.length > 0 ? (
