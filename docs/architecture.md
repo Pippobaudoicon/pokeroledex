@@ -21,7 +21,7 @@
 Static files are served directly. Any request that matches no file reaches the Worker, which:
 
 - serves `/api/*`
-- falls back from a missing `BoxSprites` image to the matching `BookSprites` image
+- falls back from a missing `BoxSprites` image to the matching `BookSprites` image, and from a missing shiny image to the normal one
 - returns 404 for missing images, fonts and assets
 - serves `index.html` for app routes
 

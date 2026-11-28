@@ -30,7 +30,7 @@ const clampHp = (pokemon: T.Pokemon): T.Pokemon => {
 
 const TabLabel = ({ index, name, image, shiny, turn }: { index: number; name: string; image: string; shiny?: boolean; turn: number }) => (
   <span className="flex items-center justify-center gap-2">
-    <Sprite image={image} set="box" className="size-7" />
+    <Sprite image={image} set="box" shiny={shiny} className="size-7" />
     <span className="max-w-40 truncate">
       {index + 1}. {name}
     </span>

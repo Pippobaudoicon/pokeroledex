@@ -325,7 +325,7 @@ const ResidentCard = ({ pokemon, cityId, canDelete, cities, trainers, allPokemon
   const name = pokemon.nickname || pokemon.pokemonTemplate.name;
   return <li className={cn("relative min-w-0 rounded-xl bg-fill transition-colors duration-150 hover:bg-fill-strong", pokemon.shiny && shinyRing)}>
     <Link to={`/myCity/${cityId}/pokemon/${pokemon.id}`} className="flex flex-col items-center gap-1 rounded-xl p-2 text-center outline-none focus-visible:outline-2 focus-visible:outline-focus sm:flex-row sm:gap-3 sm:text-left">
-      <Sprite image={pokemon.pokemonTemplate.image} set="box" className="h-14 w-17 shrink-0" />
+      <Sprite image={pokemon.pokemonTemplate.image} set="box" shiny={pokemon.shiny} className="h-14 w-17 shrink-0" />
       <span className="max-w-full min-w-0 flex-1">
         <span className="flex items-center justify-center gap-1.5 font-semibold sm:justify-start sm:pr-7"><span className="truncate">{name}</span>{pokemon.shiny && <ShinyMark compact />}</span>
         <span className="flex items-center justify-center gap-1.5 text-footnote text-label-2 sm:justify-start"><RankBall rank={pokemon.rank} className="size-3.5" />{formatEnumName(pokemon.rank)}</span>
@@ -479,7 +479,7 @@ const CityWorkBoard = ({ city, residents }: { city: City; residents: Pokemon[] }
         press.current = null;
         setSelected(selected === resident.id ? null : resident.id);
       }}>
-      <Sprite image={resident.pokemonTemplate.image} set="box" className="h-10 w-12 pointer-events-none" />
+      <Sprite image={resident.pokemonTemplate.image} set="box" shiny={resident.shiny} className="h-10 w-12 pointer-events-none" />
       <span className="w-full truncate text-center">{name(resident)}</span>
       <span className={cn("absolute -top-1.5 -right-1.5 rounded-full px-1.5 text-caption font-semibold tabular-nums", half ? "bg-tint/25 text-tint" : "bg-tint text-on-tint")}
         title={half ? "Half bonus: this species is only partly suited to this skill." : undefined}>+{bonus}</span>
@@ -631,7 +631,7 @@ const CityWorkBoard = ({ city, residents }: { city: City; residents: Pokemon[] }
     {!city.tags.length && <p className="text-footnote text-label-2">Add custom actions below to assign residents to them too.</p>}
     {help && <SkillHelpSheet skill={help.skill} limit={city.limits.skill} open={help.open} onOpenChange={open => setHelp({ ...help, open })} />}
     {dragged && <div aria-hidden className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2" style={{ left: drag.x, top: drag.y }}>
-      <Sprite image={dragged.pokemonTemplate.image} set="box" className="h-14 w-17 drop-shadow-lg" />
+      <Sprite image={dragged.pokemonTemplate.image} set="box" shiny={dragged.shiny} className="h-14 w-17 drop-shadow-lg" />
     </div>}
   </section>;
 };

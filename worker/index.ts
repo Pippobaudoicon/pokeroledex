@@ -62,10 +62,17 @@ export default {
     const key = url.pathname.slice('/rulebook/'.length);
     const type = url.pathname.startsWith('/rulebook/') && rulebookType(key);
     if (type) return rulebook(request, env, key, type);
-    if (url.pathname.startsWith('/images/pokemon/BoxSprites/')) {
-      // Some newer forms have no box sprite.
-      const book = await env.ASSETS.fetch(new Request(new URL(url.pathname.replace('/BoxSprites/', '/BookSprites/'), url), request));
-      if (book.ok) return book;
+    const sprite = url.pathname.match(/^\/images\/pokemon\/(Box|Book)Sprites\/(shiny\/)?([^/]+)$/);
+    if (sprite) {
+      // Some newer forms have no box sprite, and a few Pokémon have no shiny one.
+      const [, set, shiny, file] = sprite;
+      const fallbacks = set === 'Box'
+        ? (shiny ? ['BookSprites/shiny', 'BoxSprites', 'BookSprites'] : ['BookSprites'])
+        : (shiny ? ['BookSprites'] : []);
+      for (const folder of fallbacks) {
+        const found = await env.ASSETS.fetch(new Request(new URL(`/images/pokemon/${folder}/${file}`, url), request));
+        if (found.ok) return found;
+      }
     }
     // Browser routes load the same app; missing assets remain honest 404s.
     const file = url.pathname.slice(url.pathname.lastIndexOf('/') + 1);

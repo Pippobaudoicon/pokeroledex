@@ -400,7 +400,7 @@ const EncounterCard = ({ entry, onDetails, showTyping }: { entry: EncounterEntry
           </div>
         </div>
         <div className="flex items-start gap-1 @[220px]:items-center @[220px]:gap-2">
-          <Sprite image={species.image} set="book" className="size-10 shrink-0 @[220px]:size-16" />
+          <Sprite image={species.image} set="book" shiny={shiny} className="size-10 shrink-0 @[220px]:size-16" />
           <div className="w-full min-w-0 flex-1">
             <h3 className="text-subhead font-semibold break-words">{species.name}</h3>
           </div>

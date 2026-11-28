@@ -26,7 +26,7 @@ const PokemonRow = ({ pokemon, selected, fighting }: { pokemon: T.PokemonMinimal
       aria-current={selected ? "page" : undefined}
       className="flex items-center gap-3 pl-2 transition-colors duration-150 hover:bg-raised active:bg-fill aria-[current]:bg-tint/10"
     >
-      <Sprite image={pokemon.image} set="box" className={cn("h-14 w-17 rounded-xl", pokemon.shiny && shinyRing, fighting && fightBorder)} />
+      <Sprite image={pokemon.image} set="box" shiny={pokemon.shiny} className={cn("h-14 w-17 rounded-xl", pokemon.shiny && shinyRing, fighting && fightBorder)} />
       <span className="flex min-h-15 min-w-0 flex-1 items-center gap-2 border-b border-hairline py-2 pr-4 group-last/row:border-b-0 lg:pr-3">
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5 text-body font-medium"><span className="truncate">{pokemon.name}</span>{pokemon.shiny && <ShinyMark compact />}{fighting && <FightMark />}</span>
@@ -53,7 +53,7 @@ const PokemonCard = ({ pokemon, fighting }: { pokemon: T.PokemonMinimal; fightin
       className={cn("relative flex h-full flex-col items-center gap-2 rounded-2xl bg-surface p-3 text-center shadow-card transition-colors duration-150 hover:bg-raised active:bg-fill sm:p-4", pokemon.shiny && shinyRing, fighting && fightBorder)}
     >
       {fighting && <FightMark className="absolute top-2 right-2 [&>svg]:size-5" />}
-      <Sprite image={pokemon.image} set="book" className="size-24 lg:size-28" />
+      <Sprite image={pokemon.image} set="book" shiny={pokemon.shiny} className="size-24 lg:size-28" />
       <span className="line-clamp-2 min-h-[2.8em] w-full text-body font-semibold">{pokemon.name}</span>
       <span className="flex items-center justify-center gap-1.5 text-footnote text-label-2">
         <RankBall rank={pokemon.rank} className="size-3.5" />

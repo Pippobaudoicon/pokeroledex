@@ -145,7 +145,7 @@ export const SwapSheet = ({
                         onClick={() => swapIn(entry)}
                         className="flex w-full items-center gap-3 pl-2 text-left transition-colors duration-150 hover:bg-raised active:bg-fill disabled:opacity-45 disabled:hover:bg-transparent"
                       >
-                        <Sprite image={entry.pokemonTemplate.image} set="box" className={cn("h-12 w-15 rounded-lg", entry.shiny && shinyRing, out && "grayscale")} />
+                        <Sprite image={entry.pokemonTemplate.image} set="box" shiny={entry.shiny} className={cn("h-12 w-15 rounded-lg", entry.shiny && shinyRing, out && "grayscale")} />
                         <span className="flex min-h-14 min-w-0 flex-1 items-center gap-3 border-b border-hairline py-2 pr-4 group-last/row:border-b-0 lg:pr-3">
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center gap-1.5 text-body font-medium"><span className="truncate">{nameOf(entry)}</span>{entry.shiny && <ShinyMark compact />}</span>

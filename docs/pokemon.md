@@ -13,11 +13,13 @@ There are two ways to get one:
 - In **Generators → Encounters**, **Roll shiny** rolls 2d20 per Pokémon, and a double 20 makes it shiny. **Add to My Pokémon** from its **Details & moves** sheet catches it shiny.
 - Any saved Pokémon can be made shiny, or not, with the **Shiny** checkbox under **Edit** on its sheet.
 
-Shiny Pokémon stay shiny when moved to a trainer or a city, or sent to another player. Actual shiny sprites aren't shown yet.
+Shiny Pokémon stay shiny when moved to a trainer or a city, or sent to another player.
 
 ### How they look
 
-Shiny Pokémon get ✨ and an animated gold border with travelling pearly glints. A diagonal white sheen also sweeps across the whole box for 0.9 seconds every 30 seconds. You'll see this in the generator, on their sheet, in My Pokémon, on Home, in trainer parties and in city rosters. With reduced motion enabled, the border stays still and the sheen is hidden.
+Shiny Pokémon show their shiny sprite and artwork: box icons from [PokéSprite](https://github.com/msikma/pokesprite) and artwork from [PokéAPI's shiny official artwork](https://github.com/PokeAPI/sprites), both community-made recolours. They're in `public/images/pokemon/BoxSprites/shiny/` and `BookSprites/shiny/` under the same file names as the normal ones. Gen 9 has no shiny box icons, so those show the shiny artwork instead. Custom image URLs, Rotom Dex, Zygarde Cell, Stellar Terapagos and the Egg have no shiny version and show their normal picture.
+
+They also get ✨ and an animated gold border with travelling pearly glints. A diagonal white sheen also sweeps across the whole box for 0.9 seconds every 30 seconds. You'll see this in the generator, on their sheet, in My Pokémon, on Home, in trainer parties and in city rosters. With reduced motion enabled, the border stays still and the sheen is hidden.
 
 To change the timing, look at the `shiny-sheen` animation in `src/index.css`:
 

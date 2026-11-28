@@ -94,7 +94,7 @@ const Identity = ({ pokemon, showTyping }: { pokemon: T.Pokemon; showTyping: boo
     <div className={cn("relative overflow-hidden rounded-2xl shadow-card", pokemon.shiny && shinyRing)} style={{ backgroundImage: typeWash(template.types) }}>
       <Pokeball className="absolute -top-10 -right-10 size-48 text-surface/50" strokeWidth={4} />
       <div className="relative flex items-center gap-3 p-3 pr-4">
-        <Sprite image={template.image} set="book" eager className="size-22 drop-shadow-[0_6px_10px_rgb(0_0_0/0.15)] @lg:size-26" />
+        <Sprite image={template.image} set="book" shiny={pokemon.shiny} eager className="size-22 drop-shadow-[0_6px_10px_rgb(0_0_0/0.15)] @lg:size-26" />
         <div className="min-w-0 flex-1">
           <p className="text-footnote font-medium text-label-2 tabular-nums">#{template.dexID || template.number}</p>
           <div className="flex flex-wrap items-center gap-1">

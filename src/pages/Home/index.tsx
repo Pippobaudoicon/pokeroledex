@@ -56,7 +56,7 @@ const MyPokemonStrip = () => {
                 className={cn("flex w-22 flex-col items-center gap-1 rounded-xl p-2 text-center transition-colors hover:bg-raised", pokemon.shiny && shinyRing)}
               >
                 <span className="relative">
-                  <Sprite image={pokemon.image} set="box" className="h-14 w-17" />
+                  <Sprite image={pokemon.image} set="box" shiny={pokemon.shiny} className="h-14 w-17" />
                   <RankBall rank={pokemon.rank} className="absolute -right-1 -bottom-1 size-4" />
                 </span>
                 <span className="w-full truncate text-footnote font-medium">{pokemon.name}{pokemon.shiny && <span className="sr-only"> (shiny)</span>}</span>

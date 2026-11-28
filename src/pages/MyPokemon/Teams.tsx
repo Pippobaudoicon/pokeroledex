@@ -34,7 +34,7 @@ export const plural = (count: number) => `${count} Pokémon`;
 export const TeamSprites =  ({ members }: { members: T.PokemonMinimal[] }) => (
   <span className="mt-1 flex flex-wrap gap-0.5">
     {members.slice(0, 8).map((pokemon) => (
-      <Sprite key={pokemon.id} image={pokemon.image} set="box" className={cn("h-8 w-10 rounded-md", pokemon.shiny && shinyRing)} />
+      <Sprite key={pokemon.id} image={pokemon.image} set="box" shiny={pokemon.shiny} className={cn("h-8 w-10 rounded-md", pokemon.shiny && shinyRing)} />
     ))}
     {members.length > 8 && <span className="self-center px-1 text-footnote text-label-2">+{members.length - 8}</span>}
   </span>
@@ -125,7 +125,7 @@ const TeamEditor = ({
                   onClick={() => toggle(entry.id)}
                   className="flex w-full items-center gap-3 pl-2 text-left transition-colors duration-150 hover:bg-raised active:bg-fill"
                 >
-                  <Sprite image={entry.image} set="box" className={cn("h-11 w-14 rounded-lg", entry.shiny && shinyRing)} />
+                  <Sprite image={entry.image} set="box" shiny={entry.shiny} className={cn("h-11 w-14 rounded-lg", entry.shiny && shinyRing)} />
                   <span className="flex min-h-12 min-w-0 flex-1 items-center gap-2 border-b border-hairline py-1.5 pr-4 group-last/row:border-b-0 lg:pr-3">
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-1.5 text-body"><span className="truncate">{entry.name}</span>{entry.shiny && <ShinyMark compact />}</span>

@@ -51,7 +51,7 @@ const Party = ({ trainer }: { trainer: EditableTrainer }) => {
             )}
           >
             {inFight(pokemon.id) && <FightMark className="absolute top-1 right-1" />}
-            <Sprite image={pokemon.pokemonTemplate.image} set="box" className="h-14 w-17" />
+            <Sprite image={pokemon.pokemonTemplate.image} set="box" shiny={pokemon.shiny} className="h-14 w-17" />
             <span className="w-full truncate text-footnote">
               {pokemon.nickname || pokemon.pokemonTemplate.name}
               {pokemon.shiny && <span className="sr-only"> (shiny)</span>}
@@ -79,7 +79,7 @@ const Owned = ({ trainer, owned, disabled }: { trainer: EditableTrainer; owned: 
         return (
           <li key={pokemon.id} className="group/row flex items-center gap-3 pl-2">
             <Link to={`/myPokemon/${pokemon.id}`} className="shrink-0 rounded-xl hover:bg-raised">
-              <Sprite image={pokemon.image} set="box" className={cn("h-12 w-15 rounded-xl", pokemon.shiny && shinyRing, fighting && fightBorder)} />
+              <Sprite image={pokemon.image} set="box" shiny={pokemon.shiny} className={cn("h-12 w-15 rounded-xl", pokemon.shiny && shinyRing, fighting && fightBorder)} />
             </Link>
             <span className="flex min-h-14 min-w-0 flex-1 items-center gap-1 border-b border-hairline py-1.5 pr-2 group-last/row:border-b-0">
               <Link to={`/myPokemon/${pokemon.id}`} className="min-w-0 flex-1 hover:underline">
@@ -158,7 +158,7 @@ const GivePokemon = ({ trainer, pokemon, disabled }: { trainer: EditableTrainer;
                       onClick={() => update.mutate({ body: { id: entry.id, ownerTrainerId: trainer.id } })}
                       className="flex w-full items-center gap-3 pl-2 text-left transition-colors duration-150 hover:bg-raised active:bg-fill"
                     >
-                      <Sprite image={entry.image} set="box" className={cn("h-11 w-14 rounded-lg", entry.shiny && shinyRing)} />
+                      <Sprite image={entry.image} set="box" shiny={entry.shiny} className={cn("h-11 w-14 rounded-lg", entry.shiny && shinyRing)} />
                       <span className="flex min-h-12 min-w-0 flex-1 items-center gap-2 border-b border-hairline py-1.5 pr-4 group-last/row:border-b-0 lg:pr-3">
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-1.5 text-body"><span className="truncate">{entry.name}</span>{entry.shiny && <ShinyMark compact />}</span>
