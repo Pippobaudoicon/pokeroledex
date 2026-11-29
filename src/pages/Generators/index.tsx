@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Package, Plus } from "lucide-react";
+import { Info, Plus } from "lucide-react";
 import * as React from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import type * as T from "../../../shared/types";
@@ -7,10 +7,12 @@ import { apiFetch } from "@/api/client";
 import { useItemsControllerGenerate } from "@/api/components";
 import { ItemCategory, ItemPocket } from "@/api/schemas";
 import { ItemCard } from "@/components/ItemCard";
+import { ItemImage } from "@/components/ItemImage";
 import { button } from "@/components/kit/button";
 import { Group } from "@/components/kit/List";
 import { PageHeader } from "@/components/kit/PageHeader";
 import { Segmented, segmentPanelProps } from "@/components/kit/Segmented";
+import { Sheet } from "@/components/kit/Sheet";
 import { useCampaignFilter } from "@/hooks/use-campaign-filter";
 import { useScrollToDetail } from "@/hooks/use-scroll-to-detail";
 import { useToast } from "@/hooks/use-toast";
@@ -33,6 +35,7 @@ const GeneratedItemList = () => {
     queryFn: ({ signal }) => apiFetch<T.City[]>({ url: "/cities", method: "get", signal }),
   });
   const [selectedCities, setSelectedCities] = React.useState<Record<string, string>>({});
+  const [detailItem, setDetailItem] = React.useState<T.Item | null>(null);
   const stock = useMutation({
     mutationFn: ({ cityId, item, count }: { cityId: string; item: T.Item; count: number }) =>
       apiFetch<T.City>({
@@ -69,26 +72,28 @@ const GeneratedItemList = () => {
           description="Choose pockets or categories, then generate items for loot, rewards or a shopping list."
         />
       ) : (
-        <div className="grid grid-cols-1 items-start gap-4">
-          {entries.map(({ item, count }) => (
-            <div key={item.id} className="min-w-0">
-              <p className="mb-2 flex items-center gap-1.5 text-subhead font-semibold">
-                <Package aria-hidden className="size-4 text-label-2" />
-                {count} × {item.name}
-              </p>
-              <ItemCard
-                item={item}
-                footer={
-                  cities.isLoading || me.isLoading ? (
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">
+          {entries.map(({ item, count }) => {
+            const cityId = selectedCities[item.id] ?? leaderCities[0]?.id;
+            return (
+              <li key={item.id} className="flex min-w-0 flex-col gap-3 rounded-2xl bg-surface p-3 text-label shadow-card">
+                <div className="flex min-w-0 items-center gap-3">
+                  <ItemImage imageFileName={item.image} className="size-10 shrink-0" />
+                  <p className="min-w-0 flex-1 text-subhead font-semibold break-words">
+                    {count} × {item.name}
+                  </p>
+                </div>
+                <div className="mt-auto flex flex-wrap items-center gap-2">
+                  {cities.isLoading || me.isLoading ? (
                     <p role="status" className="text-footnote text-label-2">Loading your cities…</p>
                   ) : cities.isError || me.isError ? (
                     <p role="alert" className="text-footnote text-label-2">Your cities could not be loaded.</p>
-                  ) : leaderCities.length ? (
-                    <div className="flex flex-wrap items-center gap-2">
+                  ) : leaderCities.length && cityId ? (
+                    <>
                       <label className="sr-only" htmlFor={`generated-item-city-${item.id}`}>City for {item.name}</label>
                       <select
                         id={`generated-item-city-${item.id}`}
-                        value={selectedCities[item.id] ?? leaderCities[0].id}
+                        value={cityId}
                         onChange={(event) => setSelectedCities((current) => ({ ...current, [item.id]: event.target.value }))}
                         className={fieldClass}
                       >
@@ -98,20 +103,34 @@ const GeneratedItemList = () => {
                         type="button"
                         className={button({ variant: "tinted", size: "sm" })}
                         disabled={stock.isPending}
-                        onClick={() => stock.mutate({ cityId: selectedCities[item.id] ?? leaderCities[0].id, item, count })}
+                        onClick={() => stock.mutate({ cityId, item, count })}
                       >
                         <Plus aria-hidden className="size-4" />Add to city
                       </button>
-                    </div>
+                    </>
                   ) : (
                     <p className="text-footnote text-label-2">You do not lead a city.</p>
-                  )
-                }
-              />
-            </div>
-          ))}
-        </div>
+                  )}
+                  <button
+                    type="button"
+                    className={button({ variant: "gray", size: "sm" })}
+                    onClick={() => setDetailItem(item)}
+                  >
+                    <Info aria-hidden className="size-4" />Details
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
+      <Sheet
+        open={detailItem !== null}
+        onOpenChange={(open) => !open && setDetailItem(null)}
+        title={detailItem?.name ?? "Item details"}
+      >
+        {detailItem && <ItemCard item={detailItem} className="m-4 shadow-none" />}
+      </Sheet>
     </section>
   );
 };
