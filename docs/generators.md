@@ -29,4 +29,4 @@ The encounter details sheet has a **Your Pokémon** tablist above the encounter 
 - The × on the active tab removes that Pokémon from the encounter. Its sheet shows no other actions.
 - Every tab shows the Pokémon's turn (`1. Obstagoon · Turn 2`). Set it from 1 to 5 with the **Turn** card next to HP and Will. The Nth action in a round needs N successes.
 - **Refresh round** resets every turn to 1. Removing the last encounter Pokémon also clears the turns it left behind.
-- Encounter Pokémon show **Add to My Pokémon** at the bottom of their sheet. Nature and confidence are in the Info section.
+- Encounter Pokémon show **Add to My Pokémon** and **Send to a friend** at the bottom of their sheet. Sending saves the Pokémon and gives it straight to the chosen friend or one of their trainers; if the send fails it stays in your My Pokémon. Nature and confidence are in the Info section.

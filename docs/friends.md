@@ -12,7 +12,7 @@ There's no email notification. In production, your friend must also be allowed t
 
 ## What friends can do
 
-- **Send Pokémon.** On a Pokémon's sheet, **Send to a friend** moves it to a friend's My Pokémon, or straight onto one of their trainers.
+- **Send Pokémon.** On a Pokémon's sheet, **Send to a friend** moves it to a friend's My Pokémon, or straight onto one of their trainers. Generated encounter Pokémon can be sent the same way without keeping them first.
 - **Send items.** In a trainer's bag, the send button next to a saved item moves some or all of it to one of a friend's trainers. Reference items stack with ones they already have; custom items arrive as a copy.
 - **Join cities.** A city's **Members** list suggests friends who aren't members yet. See [My City](cities.md#sharing-a-city).
 

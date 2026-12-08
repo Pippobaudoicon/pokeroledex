@@ -1,6 +1,6 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpCircle, ClipboardCheck, Dna, Lock, Unlock, MoreHorizontal, Pencil, Plus, Send, Swords, Trash2 } from "lucide-react";
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
@@ -84,57 +84,62 @@ export const DeleteAlert = ({ pokemon, open, onOpenChange, onDeleted }: { pokemo
   );
 };
 
-/** Picks a friend, or one of their trainers, then confirms before giving the Pokémon away. */
-const SendAlert = ({ pokemon, open, onOpenChange }: { pokemon: T.Pokemon; open: boolean; onOpenChange: (open: boolean) => void }) => {
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
+const errorMessage = (error: unknown) => {
+  const detail = error && typeof error === "object" && "stack" in error ? error.stack : undefined;
+  return detail && typeof detail === "object" && "payload" in detail && typeof detail.payload === "string" ? detail.payload : "Check your connection and try again.";
+};
+
+/** Picks a friend, or one of their trainers, then confirms before `send` gives the Pokémon away. */
+const SendAlert = ({
+  name,
+  description,
+  send,
+  open,
+  onOpenChange,
+}: {
+  name: string;
+  description: string;
+  send: (target: FriendTarget, destination: string) => Promise<unknown>;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) => {
   const friends = useFriends({ enabled: open });
   const [target, setTarget] = React.useState<FriendTarget | null>(null);
   const [confirming, setConfirming] = React.useState(false);
-  const name = pokemon.nickname || pokemon.pokemonTemplate.name;
   const destination = target ? targetLabel(friends.data?.friends ?? [], target) : "";
-  const { mutate, isPending, error, reset } = usePokemonControllerSend({
-    onSuccess: () => {
-      toast({ title: `${name} was sent to ${destination}` });
-      onOpenChange(false);
-      navigate("/myPokemon");
-      queryClient.invalidateQueries({ queryKey: ["pokemon"] });
-      queryClient.invalidateQueries({ queryKey: ["trainers"] });
-    },
+  const { mutate, isPending, error, reset } = useMutation({
+    mutationFn: (target: FriendTarget) => send(target, destination),
+    onSuccess: () => handleOpenChange(false),
   });
-  const detail = error?.stack;
-  const message = detail && typeof detail === "object" && "payload" in detail && typeof detail.payload === "string" ? detail.payload : error && "Check your connection and try again.";
+  const message = error && errorMessage(error);
   const back = () => {
     setConfirming(false);
     reset();
   };
+  const handleOpenChange = (open: boolean) => {
+    onOpenChange(open);
+    if (!open) {
+      setTarget(null);
+      back();
+    }
+  };
   return (
-    <DialogPrimitive.Root
-      open={open}
-      onOpenChange={(open) => {
-        onOpenChange(open);
-        if (!open) {
-          setTarget(null);
-          back();
-        }
-      }}
-    >
+    <DialogPrimitive.Root open={open} onOpenChange={handleOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/30 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
-        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 w-[min(300px,calc(100vw-48px))] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl bg-surface/95 text-center shadow-float backdrop-blur-xl data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 [--tw-duration:200ms]">
+        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 w-[min(360px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl bg-surface/95 text-center shadow-float backdrop-blur-xl data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 [--tw-duration:200ms]">
           <form
             onSubmit={(event) => {
               event.preventDefault();
               if (!target) return;
-              if (confirming) mutate({ pathParams: { id: pokemon.id }, body: target });
+              if (confirming) mutate(target);
               else setConfirming(true);
             }}
           >
             <div className="px-5 pt-5 pb-4">
               <DialogPrimitive.Title className="text-headline font-semibold break-words">{confirming ? `Send ${name} to ${destination}?` : `Send ${name}`}</DialogPrimitive.Title>
               <DialogPrimitive.Description className="mt-1 text-footnote text-label-2">
-                {confirming ? "It leaves your Pokémon and trainers and becomes your friend's. Only they can send it back." : "Choose a friend, or one of their trainers."}
+                {confirming ? description : "Choose a friend, or one of their trainers."}
               </DialogPrimitive.Description>
               {!confirming && (
                 <div className="mt-3">
@@ -210,7 +215,18 @@ export const SheetActions = ({ onFight, fightBlocked }: { onFight?: () => void; 
   const [evolving, setEvolving] = React.useState(false);
   const [sending, setSending] = React.useState(false);
   const [checking, setChecking] = React.useState(false);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const { mutateAsync: sendPokemon } = usePokemonControllerSend();
   if (!updatedPokemon) return null;
+  const name = updatedPokemon.nickname || updatedPokemon.pokemonTemplate.name;
+  const send = async (target: FriendTarget, destination: string) => {
+    await sendPokemon({ pathParams: { id: updatedPokemon.id }, body: target });
+    toast({ title: `${name} was sent to ${destination}` });
+    navigate("/myPokemon");
+    queryClient.invalidateQueries({ queryKey: ["pokemon"] });
+    queryClient.invalidateQueries({ queryKey: ["trainers"] });
+  };
   if (editingMode !== "view")
     return (
       <>
@@ -314,53 +330,82 @@ export const SheetActions = ({ onFight, fightBlocked }: { onFight?: () => void; 
         </PopoverPrimitive.Portal>
       </PopoverPrimitive.Root>
       <DeleteAlert pokemon={updatedPokemon} open={deleting} onOpenChange={setDeleting} onDeleted={() => navigate("/myPokemon")} />
-      <SendAlert pokemon={updatedPokemon} open={sending} onOpenChange={setSending} />
+      <SendAlert
+        name={name}
+        description="It leaves your Pokémon and trainers and becomes your friend's. Only they can send it back."
+        send={send}
+        open={sending}
+        onOpenChange={setSending}
+      />
       <PokemonPointsCheck pokemon={updatedPokemon} open={checking} onOpenChange={setChecking} />
       {evolving && <EvolutionSheet open={evolving} onOpenChange={setEvolving} />}
     </>
   );
 };
 
-/** Saves a generated (unsaved) Pokémon to My Pokémon. */
+/** Saves a generated (unsaved) Pokémon to My Pokémon, or creates it and sends it straight to a friend. */
 export const AddToMyPokemon = () => {
   const { updatedPokemon } = usePokemon();
   const { toast } = useToast();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { mutate, isPending } = usePokemonControllerCreate({
-    onSuccess: (pokemon) => {
-      queryClient.invalidateQueries({ queryKey: ["pokemon"] });
-      toast({
-        title: `${pokemon.pokemonTemplate?.name ?? "Pokémon"} joined your Pokémon${pokemon.shiny ? " ✨" : ""}`,
-        action: (
-          <button type="button" onClick={() => navigate(`/myPokemon/${pokemon.id}`)} className={button({ variant: "tinted", size: "sm" })}>
-            Open
-          </button>
-        ),
-      });
-    },
-    onError: () => toast({ title: "Couldn’t add the Pokémon", description: "Check your connection and try again." }),
+  const [sending, setSending] = React.useState(false);
+  const { mutate, mutateAsync, isPending } = usePokemonControllerCreate();
+  const { mutateAsync: sendPokemon } = usePokemonControllerSend();
+  const name = updatedPokemon?.nickname || updatedPokemon?.pokemonTemplate.name || "Pokémon";
+  const body = (): T.CreatePokemonBody => ({
+    pokemonTemplateId: updatedPokemon?.pokemonTemplate.id ?? "",
+    rank: updatedPokemon?.rank,
+    moveIds: updatedPokemon?.moves.map((move) => move.id) ?? [],
+    abilityId: updatedPokemon?.ability?.id ?? "",
+    natureId: updatedPokemon?.nature?.id ?? "",
+    stats: updatedPokemon?.stats,
+    gender: updatedPokemon?.gender,
+    shiny: updatedPokemon?.shiny ?? false,
+    currentHp: updatedPokemon?.currentHp,
+    currentWill: updatedPokemon?.currentWill,
   });
-  const create = () => {
-    const body: T.CreatePokemonBody = {
-      pokemonTemplateId: updatedPokemon?.pokemonTemplate.id ?? "",
-      rank: updatedPokemon?.rank,
-      moveIds: updatedPokemon?.moves.map((move) => move.id) ?? [],
-      abilityId: updatedPokemon?.ability?.id ?? "",
-      natureId: updatedPokemon?.nature?.id ?? "",
-      stats: updatedPokemon?.stats,
-      gender: updatedPokemon?.gender,
-      shiny: updatedPokemon?.shiny ?? false,
-      currentHp: updatedPokemon?.currentHp,
-      currentWill: updatedPokemon?.currentWill,
-    };
-    mutate({ body });
+  const openAction = (id: string) => (
+    <button type="button" onClick={() => navigate(`/myPokemon/${id}`)} className={button({ variant: "tinted", size: "sm" })}>
+      Open
+    </button>
+  );
+  const create = () =>
+    mutate(
+      { body: body() },
+      {
+        onSuccess: (pokemon) => {
+          queryClient.invalidateQueries({ queryKey: ["pokemon"] });
+          toast({ title: `${pokemon.pokemonTemplate?.name ?? "Pokémon"} joined your Pokémon${pokemon.shiny ? " ✨" : ""}`, action: openAction(pokemon.id) });
+        },
+        onError: () => toast({ title: "Couldn’t add the Pokémon", description: "Check your connection and try again." }),
+      },
+    );
+  // The Pokémon is saved first, so if sending fails it stays in My Pokémon and can be sent again from its sheet.
+  const send = async (target: FriendTarget, destination: string) => {
+    const pokemon = await mutateAsync({ body: body() });
+    try {
+      await sendPokemon({ pathParams: { id: pokemon.id }, body: target });
+      toast({ title: `${name} was sent to ${destination}${pokemon.shiny ? " ✨" : ""}` });
+    } catch (error) {
+      toast({ title: `Couldn’t send ${name}, so it joined your Pokémon`, description: errorMessage(error), action: openAction(pokemon.id) });
+    } finally {
+      queryClient.invalidateQueries({ queryKey: ["pokemon"] });
+      queryClient.invalidateQueries({ queryKey: ["trainers"] });
+    }
   };
   return (
-    <button type="button" onClick={create} disabled={isPending} className={button({ variant: "filled" })}>
-      <Plus aria-hidden className="size-4" strokeWidth={2.5} />
-      Add to My Pokémon
-    </button>
+    <div className="flex flex-wrap justify-end gap-2">
+      <button type="button" onClick={() => setSending(true)} disabled={isPending} className={button({ variant: "gray" })}>
+        <Send aria-hidden className="size-4" />
+        Send to a friend
+      </button>
+      <button type="button" onClick={create} disabled={isPending} className={button({ variant: "filled" })}>
+        <Plus aria-hidden className="size-4" strokeWidth={2.5} />
+        Add to My Pokémon
+      </button>
+      <SendAlert name={name} description="It goes straight to your friend and never joins your Pokémon." send={send} open={sending} onOpenChange={setSending} />
+    </div>
   );
 };
 
