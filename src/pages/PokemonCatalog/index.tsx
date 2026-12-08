@@ -12,6 +12,7 @@ import { Pokeball } from "@/components/kit/Pokeball";
 import { Sheet } from "@/components/kit/Sheet";
 import { Sprite } from "@/components/kit/Sprite";
 import { fold, useDex, useMoveIndex } from "@/hooks/use-dex";
+import { useIncrementalList } from "@/hooks/use-incremental-list";
 import { cn, formatEnumName } from "@/lib/utils";
 import { FilterForm, activeFilterChips, noFilters, useDexPredicate, type DexFilters } from "@/pages/PokemonCatalog/filters";
 import { PokemonDetail } from "@/pages/PokemonCatalog/PokemonDetail";
@@ -113,6 +114,7 @@ export const PokedexPage = () => {
   const [filters, setFilters] = React.useState(noFilters);
   const [filtersOpen, setFiltersOpen] = React.useState(false);
   const list = useFiltered(dex, query, filters);
+  const { visible, hasMore, showMore, sentinel } = useIncrementalList(list);
   // Whether the list was on screen before this Pokémon opened: then closing goes back to it.
   const [listSeen, setListSeen] = React.useState(id === undefined);
   React.useEffect(() => {
@@ -234,16 +236,21 @@ export const PokedexPage = () => {
             </div>
           ) : desktop ? (
             <ul className={cn("grid gap-3", "grid-cols-[repeat(auto-fill,minmax(118px,1fr))]")}>
-              {list.map((pokemon) => (
+              {visible?.map((pokemon) => (
                 <DexTile key={pokemon.id} pokemon={pokemon} selected={pokemon.id === id} replace={id !== undefined} />
               ))}
             </ul>
           ) : (
             <ul className="overflow-hidden rounded-xl bg-surface shadow-card">
-              {list.map((pokemon) => (
+              {visible?.map((pokemon) => (
                 <DexRow key={pokemon.id} pokemon={pokemon} selected={pokemon.id === id} />
               ))}
             </ul>
+          )}
+          {hasMore && (
+            <button ref={sentinel} type="button" className={cn(button({ variant: "gray" }), "mx-auto mt-6 flex")} onClick={showMore}>
+              Load more Pokémon
+            </button>
           )}
         </div>
       </div>
