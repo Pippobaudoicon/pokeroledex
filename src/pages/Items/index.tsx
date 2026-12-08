@@ -13,6 +13,7 @@ import { Group, Row } from "@/components/kit/List";
 import { PageHeader } from "@/components/kit/PageHeader";
 import { Sheet } from "@/components/kit/Sheet";
 import { fold, useItemIndex } from "@/hooks/use-dex";
+import { useIncrementalList } from "@/hooks/use-incremental-list";
 import { cn, formatEnumName } from "@/lib/utils";
 
 const ItemDetail = ({ id }: { id: string }) => {
@@ -64,8 +65,6 @@ const ItemDetail = ({ id }: { id: string }) => {
   );
 };
 
-const PAGE_SIZE = 60;
-
 export const ItemsPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -99,20 +98,7 @@ export const ItemsPage = () => {
         a.name.localeCompare(b.name),
       );
   }, [items, deferredQuery, pockets, categories]);
-  const [visibleCount, setVisibleCount] = React.useState(PAGE_SIZE);
-  const sentinel = React.useRef<HTMLButtonElement>(null);
-  React.useEffect(() => setVisibleCount(PAGE_SIZE), [list]);
-  React.useEffect(() => {
-    if (!sentinel.current) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setVisibleCount((count) => count + PAGE_SIZE);
-      },
-      { rootMargin: "200px" },
-    );
-    observer.observe(sentinel.current);
-    return () => observer.disconnect();
-  }, [list, visibleCount]);
+  const { visible, hasMore, showMore, sentinel } = useIncrementalList(list);
   const clearFilters = () => {
     setPockets([]);
     setCategories([]);
@@ -213,7 +199,7 @@ export const ItemsPage = () => {
             </div>
           ) : (
             <ul className="grid grid-cols-[repeat(2,minmax(0,160px))] justify-center gap-3 min-[400px]:grid-cols-[repeat(auto-fill,160px)] sm:grid-cols-[repeat(auto-fill,180px)] sm:justify-start">
-              {list.slice(0, visibleCount).map((item) => (
+              {visible?.map((item) => (
                 <li key={item.id}>
                   <Link
                     to={{ pathname: `/items/${item.id}`, search: search ? `?${search}` : "" }}
@@ -229,13 +215,8 @@ export const ItemsPage = () => {
               ))}
             </ul>
           )}
-          {list && visibleCount < list.length && (
-            <button
-              ref={sentinel}
-              type="button"
-              className={cn(button({ variant: "gray" }), "mx-auto mt-6 flex")}
-              onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-            >
+          {hasMore && (
+            <button ref={sentinel} type="button" className={cn(button({ variant: "gray" }), "mx-auto mt-6 flex")} onClick={showMore}>
               Load more items
             </button>
           )}

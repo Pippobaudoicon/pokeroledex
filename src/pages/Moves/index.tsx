@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/kit/PageHeader";
 import { TypeIcon, TypePill, typeColor } from "@/components/kit/Pills";
 import { Sheet } from "@/components/kit/Sheet";
 import { fold, useMoveIndex } from "@/hooks/use-dex";
+import { useIncrementalList } from "@/hooks/use-incremental-list";
 import { cn, formatEnumName } from "@/lib/utils";
 
 // Structured added effects cover most core moves; the effect text covers the rest and custom moves.
@@ -37,8 +38,6 @@ const moveEffects = {
 };
 type MoveEffect = keyof typeof moveEffects;
 
-const PAGE_SIZE = 60;
-
 export const MovesPage = () => {
   const { data: moves, isError, refetch } = useMoveIndex();
   const [params] = useSearchParams();
@@ -49,8 +48,6 @@ export const MovesPage = () => {
   const [categories, setCategories] = React.useState<T.MoveCategory[]>([]);
   const [effects, setEffects] = React.useState<MoveEffect[]>([]);
   const [filtersOpen, setFiltersOpen] = React.useState(false);
-  const [visibleCount, setVisibleCount] = React.useState(PAGE_SIZE);
-  const sentinel = React.useRef<HTMLButtonElement>(null);
   const availableTypes = React.useMemo(() => [...new Set(moves?.map((move) => move.type))].sort(), [moves]);
   const list = React.useMemo(() => {
     const needle = fold(deferredQuery.trim());
@@ -64,20 +61,9 @@ export const MovesPage = () => {
       )
       .sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name));
   }, [moves, deferredQuery, types, categories, effects]);
-  React.useEffect(() => setVisibleCount(PAGE_SIZE), [list]);
-  React.useEffect(() => {
-    if (!sentinel.current) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setVisibleCount((count) => count + PAGE_SIZE);
-      },
-      { rootMargin: "200px" },
-    );
-    observer.observe(sentinel.current);
-    return () => observer.disconnect();
-  }, [list, visibleCount]);
+  const { visible, hasMore, showMore, sentinel } = useIncrementalList(list);
   const groups = new Map<T.MoveType, T.Move[]>();
-  for (const move of list?.slice(0, visibleCount) ?? []) {
+  for (const move of visible ?? []) {
     const group = groups.get(move.type);
     if (group) group.push(move);
     else groups.set(move.type, [move]);
@@ -210,13 +196,8 @@ export const MovesPage = () => {
             ))}
           </div>
         )}
-        {list && visibleCount < list.length && (
-          <button
-            ref={sentinel}
-            type="button"
-            className={cn(button({ variant: "gray" }), "mx-auto mt-6 flex")}
-            onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-          >
+        {hasMore && (
+          <button ref={sentinel} type="button" className={cn(button({ variant: "gray" }), "mx-auto mt-6 flex")} onClick={showMore}>
             Load more moves
           </button>
         )}
