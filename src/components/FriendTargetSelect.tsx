@@ -23,7 +23,7 @@ const TargetRow = ({
 }) => (
   <label
     className={cn(
-      "flex min-h-11 cursor-pointer items-center gap-3 border-b border-hairline px-3 py-2 text-left last:border-b-0 hover:bg-fill has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-focus lg:min-h-9",
+      "relative flex min-h-11 cursor-pointer items-center gap-3 border-b border-hairline px-3 py-2 text-left last:border-b-0 hover:bg-fill has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-focus lg:min-h-9",
       checked && "bg-tint/10 hover:bg-tint/15",
     )}
   >
